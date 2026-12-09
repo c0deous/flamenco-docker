@@ -1,0 +1,21 @@
+services:
+  flamenco-manager:
+    image: ghcr.io/c0deous/flamenco-manager:latest
+    # build: .            # uncomment to build locally instead of pulling
+    container_name: flamenco-manager
+    restart: unless-stopped
+    # Host networking lets Blender add-ons and Workers auto-discover the
+    # Manager via UPnP/SSDP. With bridge networking, use "ports" instead and
+    # point Workers at http://<truenas-ip>:8080 manually.
+    network_mode: host
+    # ports:
+    #   - "8080:8080"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      TZ: "America/Chicago"
+      FLAMENCO_MANAGER_NAME: "Flamenco"
+      FLAMENCO_SHARED_STORAGE: "/shared"
+    volumes:
+      - /mnt/tank/apps/flamenco/data:/data
+      - /mnt/tank/renders/flamenco:/shared
