@@ -19,3 +19,5 @@ services:
     volumes:
       - /mnt/tank/apps/flamenco/data:/data
       - /mnt/tank/renders/flamenco:/shared
+      # Custom job types (*.js). Must sit next to the manager binary.
+      - /mnt/tank/apps/flamenco/scripts:/opt/flamenco/scripts:ro

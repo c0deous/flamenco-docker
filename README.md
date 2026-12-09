@@ -9,6 +9,7 @@ GitHub Actions builds it and publishes it to `ghcr.io/c0deous/flamenco-manager` 
 | Container path | Purpose |
 |---|---|
 | `/data` | `flamenco-manager.yaml`, the SQLite database, manager-local storage |
+| `/opt/flamenco/scripts` | Optional. Custom job type scripts (`*.js`), mount read-only |
 | `/shared` | Shared storage. Workers need the same files, e.g. through an SMB/NFS share of the same dataset |
 
 ## Environment variables
@@ -70,3 +71,13 @@ Shaman lets the Blender add-on upload a job's files to the Manager instead of co
 - **SMB:** Samba follows the links on the server, so workers see ordinary files. Keep the share pointed at the dataset that contains *both* `jobs/` and `file-store/`, i.e. the whole `/shared` dataset, not a subfolder.
 - **Linux workers using CIFS:** mount with `mfsymlinks` if links show up as broken files.
 - To enable Shaman on an existing install, set `shaman: enabled: true` in `/data/flamenco-manager.yaml` and restart the app.
+
+## Custom job types
+
+Flamenco Manager loads custom job types from a `scripts/` folder next to its executable. In this image that folder is `/opt/flamenco/scripts`.
+
+1. Create a folder on TrueNAS, e.g. `/mnt/tank/apps/flamenco/scripts`, and put your `*.js` job type files in it. The `apps` user (568) needs read access.
+2. Mount it at `/opt/flamenco/scripts`. Read-only is fine. In the TrueNAS Custom App UI, add a Host Path storage entry. In YAML, use the line already in `docker-compose.yml`.
+3. Restart the app. In Blender's Flamenco add-on, click **Refresh from Manager** to see the new job types.
+
+A script with the same filename as a built-in job type (e.g. `simple_blender_render.js`) replaces the built-in one.
