@@ -23,7 +23,7 @@ These only apply the **first** time the container starts, when `/data/flamenco-m
 | `FLAMENCO_SHARED_STORAGE` | `/shared` | Path inside the container |
 | `FLAMENCO_AUTODISCOVERABLE` | `true` | Needs host networking |
 | `FLAMENCO_BLENDER_LINUX` / `_WINDOWS` / `_DARWIN` | `blender` | Blender path on each worker platform |
-| `FLAMENCO_SHAMAN_ENABLED` | `false` | |
+| `FLAMENCO_SHAMAN_ENABLED` | `true` | Shaman file upload + dedup (see below) |
 
 ## TrueNAS SCALE setup
 
@@ -59,3 +59,14 @@ Restart the app after you edit the config. If auto-discovery doesn't work, start
 ## Updating Flamenco
 
 Bump `FLAMENCO_VERSION` and `FLAMENCO_SHA256` in the `Dockerfile` (checksums are at `https://flamenco.blender.org/downloads/flamenco-<ver>.sha256`), then push.
+
+## Shaman
+
+Shaman lets the Blender add-on upload a job's files to the Manager instead of copying them to shared storage yourself. It saves each unique file once in `/shared/file-store`, and each job gets a folder in `/shared/jobs/` made of symlinks to those files.
+
+- The Manager creates the symlinks inside the container, directly on the ZFS dataset, so no special setup is needed there.
+- Since Flamenco 3.x, Shaman symlinks are **relative** (e.g. `../../file-store/...`). They still resolve when workers mount the share at a different path (`S:\`, `/Volumes/flamenco`, ...).
+- Workers only *read* through the symlinks; they never create them. On Windows workers you don't need Developer Mode or the symlink security policy.
+- **SMB:** Samba follows the links on the server, so workers see ordinary files. Keep the share pointed at the dataset that contains *both* `jobs/` and `file-store/`, i.e. the whole `/shared` dataset, not a subfolder.
+- **Linux workers using CIFS:** mount with `mfsymlinks` if links show up as broken files.
+- To enable Shaman on an existing install, set `shaman: enabled: true` in `/data/flamenco-manager.yaml` and restart the app.

@@ -31,7 +31,7 @@ ENV PUID=568 \
     FLAMENCO_BLENDER_LINUX="blender" \
     FLAMENCO_BLENDER_WINDOWS="blender" \
     FLAMENCO_BLENDER_DARWIN="blender" \
-    FLAMENCO_SHAMAN_ENABLED="false"
+    FLAMENCO_SHAMAN_ENABLED="true"
 
 # /data   : config (flamenco-manager.yaml), SQLite database, manager-local storage
 # /shared : shared render storage that workers also mount
