@@ -15,7 +15,7 @@ manager_name: "${FLAMENCO_MANAGER_NAME}"
 database: flamenco-manager.sqlite
 listen: "${FLAMENCO_LISTEN}"
 autodiscoverable: ${FLAMENCO_AUTODISCOVERABLE}
-local_manager_storage_path: ./flamenco-manager-storage
+local_manager_storage_path: /data/flamenco-manager-storage
 shared_storage_path: "${FLAMENCO_SHARED_STORAGE}"
 shaman:
   enabled: ${FLAMENCO_SHAMAN_ENABLED}
@@ -38,6 +38,11 @@ variables:
         value: -b -y
 YAML
 fi
+
+# Flamenco resolves a *relative* local_manager_storage_path next to the
+# executable (/opt/flamenco), not the working dir. Pin it to the /data volume,
+# fixing configs written by older versions of this image.
+sed -i -E 's#^(local_manager_storage_path:)[[:space:]]*"?(\./)?flamenco-manager-storage"?[[:space:]]*$#\1 /data/flamenco-manager-storage#' "$CONFIG"
 
 mkdir -p /data/flamenco-manager-storage
 
