@@ -18,8 +18,8 @@ RUN set -eux; \
     rm -f /opt/flamenco/flamenco-worker; \
     /opt/flamenco/flamenco-manager -version || true
 
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY entrypoint.sh healthcheck.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/healthcheck.sh
 
 # Defaults - override in TrueNAS / docker-compose
 ENV PUID=568 \
@@ -39,8 +39,8 @@ VOLUME ["/data", "/shared"]
 WORKDIR /data
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -fsS "http://127.0.0.1:${FLAMENCO_LISTEN##*:}/api/v3/version" >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["/usr/local/bin/healthcheck.sh"]
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["/opt/flamenco/flamenco-manager"]
